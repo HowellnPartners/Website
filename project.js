@@ -9,7 +9,7 @@
   const p = projects[index];
 
   if (!p) {
-    root.innerHTML = `<header class="project-head"><h1 class="project-title">Project not found.<br><a href="/#work">Back to work</a></h1></header>`;
+    root.innerHTML = `<header class="project-head"><h1 class="project-title">Project not found.<br><a href="/work">Back to work</a></h1></header>`;
     return;
   }
 

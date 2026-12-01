@@ -61,6 +61,20 @@
     team: [{ role: "Photography", name: "..." }]
   }
 */
+/*
+  CATEGORIES — the filter on the Work page, in order: button name, then the project tags
+  that count as that category. A new tag needs adding here to be filterable; a category
+  with no projects is hidden.
+*/
+window.CATEGORIES = {
+  "Branding": ["Branding", "Product Design"],
+  "Website": ["Website", "Web Design", "Website Design", "Development", "Shopify", "E-commerce", "App Design"],
+  "Production": ["Photography", "Video Production"],
+  "Social": ["Social Media"],
+  "Marketing": ["Marketing", "Marketing Collateral"],
+  "Strategy": ["Strategy", "Positioning", "UX & Strategy"]
+};
+
 window.PROJECTS = [
   {
     id: "sincerely-yas", title: "Sincerely YAS", tags: ["Web Design", "Development", "Shopify"],

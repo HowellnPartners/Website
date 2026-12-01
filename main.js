@@ -52,7 +52,7 @@
     if (a.classList.contains("skip-link")) { el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); }
   });
 
-  /* ---------- Work grid (home) ---------- */
+  /* ---------- Work grid (home and the Work page) ---------- */
   if (grid) {
     grid.innerHTML = projects.filter((p) => !p.hideFromWork).map((p) => {
       const url = `/project?p=${encodeURIComponent(p.id)}`;
@@ -70,32 +70,34 @@
           <div class="work-info">
             <h3 class="work-card-title"><a href="${url}">${esc(p.title)}</a></h3>
             ${p.summary ? `<p class="work-card-summary">${esc(p.summary)}</p>` : ""}
-            <ul class="work-tags">${p.tags.map((t) => `<li>${filterList ? `<button type="button" data-filter="${esc(t)}">${esc(t)}</button>` : esc(t)}</li>`).join("")}</ul>
+            <ul class="work-tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
           </div>
         </article>`;
     }).join("");
   }
 
-  /* ---------- Filters (home) ---------- */
+  /* ---------- Category filter (Work page; window.CATEGORIES in projects.js) ----------
+     The choice is kept in the address (/work?c=branding), so it survives opening a
+     project and coming back. Clicking the active category again shows everything. */
   if (filterList) {
-    const allTags = [...new Set(projects.flatMap((p) => p.tags))];
-    if (!allTags.length) document.querySelector(".filters").hidden = true;
-    filterList.innerHTML = allTags.map((t) => `<li><button type="button" data-filter="${esc(t)}">${esc(t)}</button></li>`).join("");
+    const cards = [...document.querySelectorAll(".work-card")];
+    const inCategory = (card, name) => card.dataset.tags.split("|").some((t) => (window.CATEGORIES[name] || []).includes(t));
+    const names = Object.keys(window.CATEGORIES || {}).filter((name) => cards.some((c) => inCategory(c, name)));
+    filterList.innerHTML = ["All", ...names].map((n) => `<li><button type="button" data-filter="${esc(n)}">${esc(n)}</button></li>`).join("");
 
-    let active = "all";
-    const applyFilter = (tag) => {
-      active = active === tag ? "all" : tag;
-      document.querySelectorAll(".work-card").forEach((card) => {
-        card.hidden = !(active === "all" || card.dataset.tags.split("|").includes(active));
-      });
-      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("is-active", b.dataset.filter === active));
+    let active = "All";
+    const applyFilter = (name) => {
+      active = name;
+      cards.forEach((c) => { c.hidden = name !== "All" && !inCategory(c, name); });
+      filterList.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filter === name));
     };
-    document.addEventListener("click", (e) => {
+    const asked = (new URLSearchParams(location.search).get("c") || "").toLowerCase();
+    applyFilter(names.find((n) => n.toLowerCase() === asked) || "All");
+    filterList.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-filter]");
       if (!btn) return;
-      e.preventDefault();
-      applyFilter(btn.dataset.filter);
-      if (btn.closest(".work-tags")) document.getElementById("work").scrollIntoView({ behavior: "smooth" });
+      applyFilter(btn.dataset.filter === active ? "All" : btn.dataset.filter);
+      history.replaceState(null, "", location.pathname + (active === "All" ? "" : `?c=${encodeURIComponent(active.toLowerCase())}`));
     });
   }
 
