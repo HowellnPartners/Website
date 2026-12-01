@@ -9,7 +9,7 @@
   video  : optional looping cover video, e.g. "assets/work/night-owl.mp4"
   ratio  : cover aspect ratio, e.g. "16 / 9" or "4 / 5"
   mark / markW : a logo laid over the cover; markW sizes a wide wordmark by width (a round seal sizes by height)
-  hideFromWork : true keeps a project off the home grid (its page still works, e.g. from a Capabilities link)
+  hideFromHome : true keeps a project off the home grid and Prev / Next (it still shows on the Work page)
 
   To add a project: copy a block, change the fields, drop the image in assets/work/.
 
@@ -267,8 +267,8 @@ window.PROJECTS = [
     client: "good days, personal health tracker",
     year: "2026",
     // Built from the "Good Days" frame in the Website Figma file, cut into its sections.
-    // Not in the work list; opened from the Brand & Design panel in Capabilities.
-    hideFromWork: true,
+    // Not on the home grid; on the Work page and opened from the Brand & Design panel in Capabilities.
+    hideFromHome: true,
     layout: "case", hero: false, square: true,
     blocks: [
       { type: "bleed", image: "assets/work/good-days/hero.jpg" },

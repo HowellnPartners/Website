@@ -54,7 +54,7 @@
 
   /* ---------- Work grid (home and the Work page) ---------- */
   if (grid) {
-    grid.innerHTML = projects.filter((p) => !p.hideFromWork).map((p) => {
+    grid.innerHTML = projects.filter((p) => filterList || !p.hideFromHome).map((p) => {
       const url = `/project?p=${encodeURIComponent(p.id)}`;
       let media;
       if (p.video) {
