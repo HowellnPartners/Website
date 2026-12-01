@@ -37,6 +37,8 @@
     document.querySelector(".header").insertAdjacentHTML("afterend", `<nav class="menu" id="menu" aria-label="Menu" hidden></nav>`);
     const menu = document.getElementById("menu");
     const button = headerRight.querySelector(".menu-button");
+    // outside links (Instagram) go last, smaller
+    links.sort((a, b) => (a.target === "_blank") - (b.target === "_blank"));
     links.forEach((a) => { const copy = a.cloneNode(true); copy.className = ""; copy.hidden = false; menu.append(copy); });
     const setMenu = (open) => {
       menu.hidden = !open;
