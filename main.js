@@ -28,28 +28,45 @@
   }
 
   /* ---------- Phone menu (the header nav is hidden on small screens) ----------
-     A Menu button takes Studio's place and opens the header links full screen. The
-     panel sits under the header, so the wordmark and Close stay on top of it. */
+     A Menu button takes Studio's place and opens a white sheet: the header links as a
+     ruled list, Instagram and the email small at the bottom, then the big wordmark. */
   const headerRight = document.querySelector(".header-right");
   if (headerRight) {
     const links = [...document.querySelectorAll(".header-nav a, .header-right a")];
+    const copy = (a) => { const c = a.cloneNode(true); c.className = ""; c.hidden = false; return c.outerHTML; };
     headerRight.insertAdjacentHTML("beforeend", `<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>`);
-    document.querySelector(".header").insertAdjacentHTML("afterend", `<nav class="menu" id="menu" aria-label="Menu" hidden></nav>`);
+    document.querySelector(".header").insertAdjacentHTML("afterend", `
+      <nav class="menu" id="menu" aria-label="Menu" hidden>
+        <div class="menu-top">
+          <a href="/">Howell'n</a>
+          <button class="menu-close" type="button" aria-label="Close menu"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 1.5l13 13m0-13l-13 13" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>
+        </div>
+        <ul class="menu-list">${links.filter((a) => a.target !== "_blank").map((a) => `<li>${copy(a)}</li>`).join("")}</ul>
+        <div class="menu-small">
+          <a href="mailto:designs@howellnmedia.com">designs@howellnmedia.com</a>
+          ${links.filter((a) => a.target === "_blank").map(copy).join("")}
+        </div>
+        <div class="menu-wordmark" aria-hidden="true"><span>Howell'n</span></div>
+      </nav>`);
     const menu = document.getElementById("menu");
     const button = headerRight.querySelector(".menu-button");
-    // outside links (Instagram) go last, smaller
-    links.sort((a, b) => (a.target === "_blank") - (b.target === "_blank"));
-    links.forEach((a) => { const copy = a.cloneNode(true); copy.className = ""; copy.hidden = false; menu.append(copy); });
+    const close = menu.querySelector(".menu-close");
+    const mark = menu.querySelector(".menu-wordmark span");
+    const fitMark = () => { if (!menu.hidden) fitText(mark); };
     const setMenu = (open) => {
       menu.hidden = !open;
-      button.textContent = open ? "Close" : "Menu";
       button.setAttribute("aria-expanded", open);
       document.body.classList.toggle("menu-open", open);
+      // the page behind the sheet can't be tabbed into
+      [...document.body.children].forEach((el) => { if (el !== menu && el.tagName !== "SCRIPT") el.inert = open; });
+      if (open) { fitMark(); close.focus({ preventScroll: true }); }
     };
-    button.addEventListener("click", () => setMenu(menu.hidden));
+    button.addEventListener("click", () => setMenu(true));
+    close.addEventListener("click", () => { setMenu(false); button.focus({ preventScroll: true }); });
     menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
-    addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setMenu(false); button.focus(); } });
-    matchMedia("(min-width: 901px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setMenu(false); button.focus({ preventScroll: true }); } });
+    addEventListener("resize", fitMark);
+    matchMedia("(min-width: 901px)").addEventListener("change", (e) => { if (e.matches && !menu.hidden) setMenu(false); });
   }
 
   /* ---------- Clean addresses ----------
@@ -252,12 +269,11 @@
 
   /* ---------- Footer wordmark: fit to width ---------- */
   const wm = document.getElementById("wordmark");
-  function fitWordmark() {
-    const box = wm.parentElement;
-    wm.style.fontSize = "100px";
-    const ratio = box.clientWidth / wm.scrollWidth;
-    wm.style.fontSize = Math.floor(100 * ratio * 0.995) + "px";
+  function fitText(span) {
+    span.style.fontSize = "100px";
+    span.style.fontSize = Math.floor(100 * span.parentElement.clientWidth / span.scrollWidth * 0.995) + "px";
   }
+  const fitWordmark = () => fitText(wm);
   if (wm) {
     document.fonts && document.fonts.ready.then(fitWordmark);
     window.addEventListener("resize", fitWordmark);

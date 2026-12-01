@@ -1010,7 +1010,7 @@ body.is-loading .booking { animation-play-state: paused; }
   .work-page { padding-top: calc(var(--gutter) * 2 + var(--fs-logo) + 56px); }
 }
 
-/* ---------- Phone menu ---------- */
+/* ---------- Phone menu: white sheet, ruled list, wordmark at the bottom ---------- */
 .menu-button { display: none; pointer-events: auto; }
 .menu { display: none; }
 @media (max-width: 900px) {
@@ -1018,12 +1018,34 @@ body.is-loading .booking { animation-play-state: paused; }
   .header-nav, .header-right a { display: none; }
   .menu-button { display: block; padding: 8px 0; margin: -8px 0; }
   .menu:not([hidden]) {
-    position: fixed; inset: 0; z-index: 98;
-    display: flex; flex-direction: column; justify-content: center; gap: 0.35em;
-    padding: var(--gutter); background: #000; color: #fff; overflow-y: auto;
-    font-size: clamp(38px, 11vw, 64px); line-height: 1; letter-spacing: -0.035em;
+    --rule: 1px solid #b4b4b1;
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; flex-direction: column; overflow-y: auto;
+    padding: 12px var(--gutter) calc(var(--gutter) + env(safe-area-inset-bottom, 0px));
+    background: #fff; color: #000;
+    animation: menu-in 0.5s var(--ease);
   }
-  .menu a[aria-current="page"] { opacity: 0.5; }
-  .menu a[target="_blank"] { font-size: 18px; letter-spacing: -0.02em; margin-top: 18px; }
+  .menu-top { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 500; letter-spacing: -0.02em; }
+  .menu-close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -14px; }
+  .menu-list { border-top: var(--rule); margin-bottom: 40px; }
+  .menu-list li { border-bottom: var(--rule); }
+  .menu-list a {
+    display: block; padding: 9px 0 11px;
+    font-size: clamp(38px, 10.6vw, 60px); line-height: 1; font-weight: 500; letter-spacing: -0.04em;
+  }
+  .menu-list a:active, .menu-list a[aria-current="page"] { color: #8b8c86; }
+  .menu-small {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
+    margin-top: auto; padding-bottom: 12px; border-bottom: var(--rule);
+    font-size: 14px; font-weight: 500; letter-spacing: -0.01em;
+  }
+  .menu-wordmark { overflow: hidden; padding-top: 18px; }
+  .menu-wordmark span {
+    display: inline-block; white-space: nowrap; vertical-align: top;
+    font-weight: 500; line-height: 0.8; letter-spacing: -0.06em; font-size: 24vw; /* refined by JS to fit */
+    padding-bottom: 0.04em;
+  }
   body.menu-open { overflow: hidden; }
 }
+@keyframes menu-in { from { transform: translateY(-100%); } }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none !important; } }
