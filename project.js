@@ -13,6 +13,8 @@
     return;
   }
 
+  if (p.link && !p.blocks) { location.replace(p.link); return; } // no case page: go to the live site
+
   document.title = `${p.title} — Howell'n`;
   if (p.bg) document.body.style.setProperty("--bg", p.bg); // page colour, e.g. GRECK's paper
 

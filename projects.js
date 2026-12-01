@@ -9,6 +9,7 @@
   video  : optional looping cover video, e.g. "assets/work/night-owl.mp4"
   ratio  : cover aspect ratio, e.g. "16 / 9" or "4 / 5"
   mark / markW : a logo laid over the cover; markW sizes a wide wordmark by width (a round seal sizes by height)
+  link   : a full https:// address makes the card open that site in a new tab instead of a project page
   hideFromHome : true keeps a project off the home grid and Prev / Next (it still shows on the Work page)
 
   To add a project: copy a block, change the fields, drop the image in assets/work/.
@@ -214,7 +215,7 @@ window.PROJECTS = [
     ]
   },
   {
-    id: "dazzling-doggie-duvet", title: "Dazzling Doggie Duvet", tags: ["Branding", "Website Design"],
+    id: "dazzling-doggie-duvet", title: "Dazzling Doggie Duvet", tags: ["Branding", "Website Design", "Photography"],
     summary: "Handmade with love, tested by paws.",
     image: "assets/work/dazzling-doggie-duvet/hero.jpg?v=2", ratio: "2400 / 1363",
     tagline: "Handmade with love, tested by paws.",
@@ -278,6 +279,35 @@ window.PROJECTS = [
       { type: "bleed", image: "assets/work/good-days/05-screens.jpg" },
       { type: "image", image: "assets/work/good-days/06-merch.jpg?v=2" }
     ]
+  },
+  {
+    id: "uncensored-health", title: "[UN]CENSORED Health", tags: ["Branding", "Website Design", "Photography"],
+    summary: "Your no-BS coach is here.",
+    image: "assets/work/uncensored-health/hero.jpg", ratio: "1831 / 980",
+    tagline: "Built for the one that doesn't half-ass it.",
+    client: "[UN]CENSORED HEALTH",
+    year: "2026",
+    // Cut from the "[Un] Cnesored Health -2" frame (node 4-343) in the Website Figma file, on its white.
+    // Left out: the closing logo (misspelled in Figma) and an empty black sticker.
+    hideFromHome: true,
+    layout: "case", hero: false, square: true, bg: "#FFFFFF",
+    blocks: [
+      { type: "image", image: "assets/work/uncensored-health/hero.jpg" },
+      { type: "image", image: "assets/work/uncensored-health/02-headline.jpg" },
+      { type: "image", image: "assets/work/uncensored-health/03-website.jpg" },
+      { type: "image", image: "assets/work/uncensored-health/04-coach.jpg" },
+      { type: "image", image: "assets/work/uncensored-health/05-colours.jpg" },
+      { type: "image", image: "assets/work/uncensored-health/06-photos.jpg" },
+      { type: "image", image: "assets/work/uncensored-health/07-closing.jpg" }
+    ]
+  },
+  {
+    // No case page yet: the card opens the live site
+    id: "biomefit", title: "Biomefit", tags: ["Website Design", "Social Media", "Photography"],
+    summary: "Strength studio, Water Street, Tampa.",
+    image: "assets/services/social-content.jpg", ratio: "16 / 9",
+    link: "https://www.mybiomefit.com/",
+    hideFromHome: true
   }
 ];
 

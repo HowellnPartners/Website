@@ -27,6 +27,29 @@
     if (document.fonts) document.fonts.ready.then(fit);
   }
 
+  /* ---------- Phone menu (the header nav is hidden on small screens) ----------
+     A Menu button takes Studio's place and opens the header links full screen. The
+     panel sits under the header, so the wordmark and Close stay on top of it. */
+  const headerRight = document.querySelector(".header-right");
+  if (headerRight) {
+    const links = [...document.querySelectorAll(".header-nav a, .header-right a")];
+    headerRight.insertAdjacentHTML("beforeend", `<button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>`);
+    document.querySelector(".header").insertAdjacentHTML("afterend", `<nav class="menu" id="menu" aria-label="Menu" hidden></nav>`);
+    const menu = document.getElementById("menu");
+    const button = headerRight.querySelector(".menu-button");
+    links.forEach((a) => { const copy = a.cloneNode(true); copy.className = ""; copy.hidden = false; menu.append(copy); });
+    const setMenu = (open) => {
+      menu.hidden = !open;
+      button.textContent = open ? "Close" : "Menu";
+      button.setAttribute("aria-expanded", open);
+      document.body.classList.toggle("menu-open", open);
+    };
+    button.addEventListener("click", () => setMenu(menu.hidden));
+    menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setMenu(false); button.focus(); } });
+    matchMedia("(min-width: 901px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+  }
+
   /* ---------- Clean addresses ----------
      GitHub Pages serves /studio for studio.html, so old .html links are tidied in the
      address bar, and in-page links (#top, #work, …) scroll without leaving a #part. */
@@ -55,7 +78,8 @@
   /* ---------- Work grid (home and the Work page) ---------- */
   if (grid) {
     grid.innerHTML = projects.filter((p) => filterList || !p.hideFromHome).map((p) => {
-      const url = `/project?p=${encodeURIComponent(p.id)}`;
+      const url = p.link ? esc(p.link) : `/project?p=${encodeURIComponent(p.id)}`;
+      const out = p.link ? ' target="_blank" rel="noopener"' : "";
       let media;
       if (p.video) {
         media = `<video src="${esc(p.video)}" data-lazy muted loop playsinline preload="none" ${p.image ? `poster="${esc(p.image)}"` : ""}></video>`;
@@ -66,9 +90,9 @@
       }
       return `
         <article class="work-card reveal" id="work-${esc(p.id)}" data-tags="${esc(p.tags.join("|"))}">
-          <a class="work-media${p.image || p.video ? "" : " is-blank"}" href="${url}" style="aspect-ratio:${esc(p.ratio || "16 / 9")}">${media}${p.mark ? `<img class="work-mark" src="${esc(p.mark)}" alt="" aria-hidden="true"${p.markW ? ` style="width:${esc(p.markW)};height:auto"` : ""}>` : ""}</a>
+          <a class="work-media${p.image || p.video ? "" : " is-blank"}" href="${url}"${out} style="aspect-ratio:${esc(p.ratio || "16 / 9")}">${media}${p.mark ? `<img class="work-mark" src="${esc(p.mark)}" alt="" aria-hidden="true"${p.markW ? ` style="width:${esc(p.markW)};height:auto"` : ""}>` : ""}</a>
           <div class="work-info">
-            <h3 class="work-card-title"><a href="${url}">${esc(p.title)}</a></h3>
+            <h3 class="work-card-title"><a href="${url}"${out}>${esc(p.title)}</a></h3>
             ${p.summary ? `<p class="work-card-summary">${esc(p.summary)}</p>` : ""}
             <ul class="work-tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
           </div>

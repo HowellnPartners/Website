@@ -743,8 +743,6 @@ body.is-loading { overflow: hidden; }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 720px) {
-  .header { grid-template-columns: 1fr auto; }
-  .header-nav { display: none; }
   .hero-media { width: 100%; }
   .statement { max-width: none; }
 
@@ -1009,4 +1007,21 @@ body.is-loading .booking { animation-play-state: paused; }
 .work-page .work-media { aspect-ratio: 16 / 10 !important; }
 @media (max-width: 720px) {
   .work-page .work-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Phone menu ---------- */
+.menu-button { display: none; pointer-events: auto; }
+.menu { display: none; }
+@media (max-width: 900px) {
+  .header { grid-template-columns: 1fr auto; }
+  .header-nav, .header-right a { display: none; }
+  .menu-button { display: block; padding: 8px 0; margin: -8px 0; }
+  .menu:not([hidden]) {
+    position: fixed; inset: 0; z-index: 98;
+    display: flex; flex-direction: column; justify-content: center; gap: 0.35em;
+    padding: var(--gutter); background: #000; color: #fff; overflow-y: auto;
+    font-size: clamp(38px, 11vw, 64px); line-height: 1; letter-spacing: -0.035em;
+  }
+  .menu a[aria-current="page"] { opacity: 0.5; }
+  body.menu-open { overflow: hidden; }
 }
