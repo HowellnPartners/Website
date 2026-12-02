@@ -44,6 +44,8 @@
     { type: "note", label, body, foot } small mono label beside a paragraph
     { type: "site", w, h, items: [[file, page height at w wide], ...] } desktop window playing through the pages
   bleed and tags take hi: [1x width, @2x width] to serve the @2x file on big screens.
+  { type: "youtube", id: "xtq1-fgcs94" } embeds that YouTube video, playing muted on arrival.
+  location adds a Location line after Client.
   bg sets the page colour.
   Leave blocks out to see the full layout as blank slots.
 
@@ -70,7 +72,7 @@
 window.CATEGORIES = {
   "Branding": ["Branding", "Product Design"],
   "Website": ["Website", "Web Design", "Website Design", "Development", "Shopify", "E-commerce", "App Design"],
-  "Production": ["Photography", "Video Production"],
+  "Production": ["Photography", "Video Production", "Direction", "Cinematography", "Set Design"],
   "Social": ["Social Media"],
   "Marketing": ["Marketing", "Marketing Collateral"],
   "Strategy": ["Strategy", "Positioning", "UX & Strategy"]
@@ -299,6 +301,22 @@ window.PROJECTS = [
       { type: "image", image: "assets/work/uncensored-health/05-colours.jpg" },
       { type: "image", image: "assets/work/uncensored-health/06-photos.jpg" },
       { type: "image", image: "assets/work/uncensored-health/07-closing.jpg" }
+    ]
+  },
+  {
+    // Just the music video: the YouTube embed starts on its own (muted; browsers block sound until a click)
+    id: "nic-howell-dont", title: "Nic Howell", tags: ["Direction", "Cinematography", "Video Production", "Set Design"],
+    summary: "Don't (Official Music Video).",
+    image: "assets/work/nic-howell-dont/cover.jpg", ratio: "16 / 9",
+    tagline: "Don't (Official Music Video).",
+    client: "Nic Howell",
+    location: "Clermont, FL",
+    year: "2020",
+    team: [{ role: "Shot, Directed, Produced, Set Design", name: "Howell'n" }],
+    hideFromHome: true,
+    layout: "case", hero: false, square: true,
+    blocks: [
+      { type: "youtube", id: "xtq1-fgcs94" }
     ]
   },
   {

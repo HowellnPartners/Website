@@ -95,6 +95,10 @@
       </section>`,
 
     /* Case-study blocks, matching the portfolio case layout (see projects.js) */
+    // YouTube embed that starts on its own; browsers only allow that muted, so the player's
+    // own speaker button turns the sound on
+    youtube: (b) => `<figure class="cs-youtube"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.id)}?autoplay=1&mute=1&playsinline=1&rel=0" title="${esc(p.title)}: ${esc(p.tagline || "video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></figure>`,
+
     bleed: (b) => `<figure class="cs-bleed"><img src="${esc(b.image)}"${hi(b.image, b.hi, "100vw")} alt="${esc(p.title)}" loading="lazy"></figure>`,
 
     image: (b) => `<figure class="cs-full${b.narrow ? " cs-narrow" : ""}"${b.narrow ? ` style="width:${esc(b.narrow)};margin-left:auto;margin-right:auto"` : ""}><img src="${esc(b.image)}" alt="${esc(p.title)}" loading="lazy"></figure>`,
@@ -229,6 +233,7 @@
       <h1 class="project-title">${esc(p.title)},<br>${esc(p.tagline || "A one-line description of the project.")}</h1>
       <dl class="project-meta">
         <div><dt>Client:</dt><dd>${esc(p.client || p.title)}</dd></div>
+        ${p.location ? `<div><dt>Location:</dt><dd>${esc(p.location)}</dd></div>` : ""}
         <div><dt>Year:</dt><dd>${esc(p.year || new Date().getFullYear())}</dd></div>
         <div><dt>Role:</dt><dd>${roles.map(esc).join("<br>")}</dd></div>
       </dl>
