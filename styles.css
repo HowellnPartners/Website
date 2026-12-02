@@ -366,6 +366,10 @@ body.is-loading { overflow: hidden; }
 .cs-full { margin: 0 0 var(--cs-space); }
 .cs-youtube { margin: 0 0 var(--cs-space); aspect-ratio: 16 / 9; background: #000; border-radius: var(--cs-r); overflow: hidden; }
 .cs-youtube iframe { width: 100%; height: 100%; border: 0; display: block; }
+.cs-youtube.is-crop { position: relative; }
+.cs-youtube.is-crop iframe { position: absolute; top: -1%; left: 50%; width: var(--yt-w); height: 102%; transform: translateX(-50%); pointer-events: none; }
+.yt-sound { position: absolute; right: 16px; bottom: 16px; padding: 10px 16px; border: 0; border-radius: 999px; background: #fff; color: #000; font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; }
+.yt-sound:hover { background: #000; color: #fff; }
 .cs-full img { width: 100%; height: auto; display: block; border-radius: var(--cs-r); }
 .cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cs-gap); margin-bottom: var(--cs-space); }
 .cs-pair figure { margin: 0; }

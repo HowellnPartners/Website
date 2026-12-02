@@ -97,7 +97,16 @@
     /* Case-study blocks, matching the portfolio case layout (see projects.js) */
     // YouTube embed that starts on its own; browsers only allow that muted, so the player's
     // own speaker button turns the sound on
-    youtube: (b) => `<figure class="cs-youtube"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.id)}?autoplay=1&mute=1&playsinline=1&rel=0" title="${esc(p.title)}: ${esc(p.tagline || "video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></figure>`,
+    youtube: (b) => {
+      const id = encodeURIComponent(b.id);
+      const q = b.crop
+        ? `autoplay=1&mute=1&playsinline=1&rel=0&controls=0&cc_load_policy=0&iv_load_policy=3&loop=1&playlist=${id}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
+        : "autoplay=1&mute=1&playsinline=1&rel=0";
+      return `<figure class="cs-youtube${b.crop ? " is-crop" : ""}"${b.crop ? ` style="aspect-ratio:${esc(b.crop)};--yt-w:${((16 / 9) / (Number(b.crop.split("/")[0]) / Number(b.crop.split("/")[1])) * 102).toFixed(2)}%"` : ""}>
+        <iframe src="https://www.youtube-nocookie.com/embed/${id}?${q}" title="${esc(p.title)}: ${esc(p.tagline || "video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen${b.crop ? ' tabindex="-1"' : ""}></iframe>
+        ${b.crop ? `<button class="yt-sound" type="button" aria-pressed="false">Sound on</button>` : ""}
+      </figure>`;
+    },
 
     bleed: (b) => `<figure class="cs-bleed"><img src="${esc(b.image)}"${hi(b.image, b.hi, "100vw")} alt="${esc(p.title)}" loading="lazy"></figure>`,
 
@@ -258,6 +267,25 @@
       <a href="/project?p=${esc(prev.id)}"><span>Prev:</span> ${esc(prev.title)}</a>
       <a href="/project?p=${esc(next.id)}"><span>Next:</span> ${esc(next.title)}</a>
     </nav>`;
+
+  /* ---------- Cropped YouTube: our own sound button (the player's controls are cropped off) ---------- */
+  root.querySelectorAll(".cs-youtube.is-crop").forEach((fig) => {
+    const frame = fig.querySelector("iframe"), btn = fig.querySelector(".yt-sound");
+    const send = (func, args = []) => frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+    // YouTube turns captions on while muted: switch them off once the player is up
+    const noCaptions = () => { send("unloadModule", ["captions"]); send("unloadModule", ["cc"]); };
+    frame.addEventListener("load", () => {
+      frame.contentWindow.postMessage(JSON.stringify({ event: "listening" }), "*");
+      [500, 1500, 3000, 6000].forEach((t) => setTimeout(noCaptions, t));
+    });
+    btn.addEventListener("click", () => {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      if (on) { send("unMute"); send("setVolume", [100]); send("playVideo"); } else send("mute");
+      noCaptions();
+      btn.setAttribute("aria-pressed", String(on));
+      btn.textContent = on ? "Sound off" : "Sound on";
+    });
+  });
 
   /* ---------- Read More ---------- */
   root.querySelectorAll(".pb-more").forEach((btn) => {

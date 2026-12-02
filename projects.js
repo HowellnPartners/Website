@@ -45,6 +45,8 @@
     { type: "site", w, h, items: [[file, page height at w wide], ...] } desktop window playing through the pages
   bleed and tags take hi: [1x width, @2x width] to serve the @2x file on big screens.
   { type: "youtube", id: "xtq1-fgcs94" } embeds that YouTube video, playing muted on arrival.
+    crop: "4 / 3" trims black side bars baked into the video (YouTube's controls are then
+    hidden, and a Sound on / off button takes their place).
   location adds a Location line after Client.
   bg sets the page colour.
   Leave blocks out to see the full layout as blank slots.
@@ -307,7 +309,7 @@ window.PROJECTS = [
     // Just the music video: the YouTube embed starts on its own (muted; browsers block sound until a click)
     id: "nic-howell-dont", title: "Nic Howell", tags: ["Direction", "Cinematography", "Video Production", "Set Design"],
     summary: "Don't (Official Music Video).",
-    image: "assets/work/nic-howell-dont/cover.jpg", ratio: "16 / 9",
+    image: "assets/work/nic-howell-dont/cover.webp", ratio: "1550 / 1160",
     tagline: "Don't (Official Music Video).",
     client: "Nic Howell",
     location: "Clermont, FL",
@@ -316,7 +318,7 @@ window.PROJECTS = [
     hideFromHome: true,
     layout: "case", hero: false, square: true,
     blocks: [
-      { type: "youtube", id: "xtq1-fgcs94" }
+      { type: "youtube", id: "xtq1-fgcs94", crop: "4 / 3" }
     ]
   },
   {
