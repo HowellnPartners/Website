@@ -219,7 +219,7 @@ window.PROJECTS = [
     ]
   },
   {
-    id: "dazzling-doggie-duvet", title: "Dazzling Doggie Duvet", tags: ["Branding", "Website Design", "Photography"],
+    id: "dazzling-doggie-duvet", title: "Dazzling Doggie Duvet", tags: ["Branding", "Website Design"],
     summary: "Handmade with love, tested by paws.",
     image: "assets/work/dazzling-doggie-duvet/hero.jpg?v=2", ratio: "2400 / 1363",
     tagline: "Handmade with love, tested by paws.",
@@ -285,7 +285,7 @@ window.PROJECTS = [
     ]
   },
   {
-    id: "uncensored-health", title: "[UN]CENSORED Health", tags: ["Branding", "Website Design", "Photography"],
+    id: "uncensored-health", title: "[UN]CENSORED Health", tags: ["Branding", "Website Design"],
     summary: "Your no-BS coach is here.",
     image: "assets/work/uncensored-health/hero.jpg", ratio: "1831 / 980",
     tagline: "Built for the one that doesn't half-ass it.",
