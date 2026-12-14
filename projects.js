@@ -375,10 +375,11 @@ window.STUDIO = [
   items : shown as the small line at the bottom of each panel
 */
 /*
-  BOOKING — the "Reserve your spot" pill at the top of every page (links to the
-  contact form). Change `note` each month; set show: false to hide it.
+  BOOKING — the "Reserve your spot" pill at the top of every page. `link` is where it
+  goes (opens in a new tab; leave it out to go to the contact form). Change `note` each
+  month; set show: false to hide it.
 */
-window.BOOKING = { show: true, title: "Reserve your spot", note: "3 slots left for January" };
+window.BOOKING = { show: true, title: "Reserve your spot", note: "3 slots left for January", link: "http://start-howelln.info/" };
 
 window.CAPABILITIES = [
   {

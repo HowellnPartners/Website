@@ -14,7 +14,7 @@
     const here = contactLink.getAttribute("aria-current") === "page";
     contactLink.hidden = true;
     document.querySelector(".header").insertAdjacentHTML("afterend", `
-      <a class="booking" href="/contact"${here ? ' aria-current="page"' : ""}>
+      <a class="booking" href="${esc(booking.link || "/contact")}"${booking.link ? ' target="_blank" rel="noopener"' : here ? ' aria-current="page"' : ""}>
         <span class="booking-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z" fill="currentColor"/></svg></span>
         <span class="booking-text"><span class="booking-title">${esc(booking.title)}</span><span class="booking-note">${esc(booking.note)}</span></span>
       </a>`);
