@@ -6,23 +6,20 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   /* ---------- "Reserve your spot" pill (window.BOOKING in projects.js) ----------
-     Takes the place of the header's Contact link. It sits outside the header, which
+     Sits at the right, after the header's Contact link. It is outside the header, which
      inverts its colours (mix-blend-mode), so the pill keeps its own white. */
   const booking = window.BOOKING;
   const contactLink = document.querySelector(".header-contact");
   if (booking && booking.show && contactLink) {
-    const here = contactLink.getAttribute("aria-current") === "page";
-    contactLink.hidden = true;
-    // Desktop: a plain Contact button to the contact form. Phones: the Reserve your spot pill.
+    // The header's plain Contact link stays on desktop, just left of the pill (phones hide it with the other links)
     document.querySelector(".header").insertAdjacentHTML("afterend", `
-      <a class="booking booking-reserve" href="${esc(booking.link || "/contact")}"${booking.link ? ' target="_blank" rel="noopener"' : here ? ' aria-current="page"' : ""}>
+      <a class="booking" href="${esc(booking.link || "/contact")}"${booking.link ? ' target="_blank" rel="noopener"' : ""}>
         <span class="booking-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z" fill="currentColor"/></svg></span>
         <span class="booking-text"><span class="booking-title">${esc(booking.title)}</span><span class="booking-note">${esc(booking.note)}</span></span>
-      </a>
-      <a class="booking booking-contact" href="/contact"${here ? ' aria-current="page"' : ""}><span class="booking-title">Contact</span></a>`);
-    const pills = [...document.querySelectorAll(".booking")];
-    // keep the header links clear of whichever pill shows at this screen size
-    const fit = () => document.documentElement.style.setProperty("--booking-w", Math.max(...pills.map((x) => x.offsetWidth)) + "px");
+      </a>`);
+    const pill = document.querySelector(".booking");
+    // keep the header links clear of the pill, whatever its width at this screen size
+    const fit = () => document.documentElement.style.setProperty("--booking-w", pill.offsetWidth + "px");
     document.body.classList.add("has-booking");
     fit();
     addEventListener("resize", fit);
