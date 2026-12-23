@@ -761,7 +761,7 @@ body.is-loading { overflow: hidden; }
 
 
 
-  .contact-link { font-size: 0.62em; line-height: 1; margin-top: 0.2em; }
+  .contact-link { font-size: 0.62em; line-height: 1; margin-top: 0.2em; color: var(--muted-2); } /* small here, so the darker grey */
   .footer-meta { grid-template-columns: 1fr 1fr; row-gap: 16px; }
 }
 
@@ -963,7 +963,7 @@ body.is-loading .booking { animation-play-state: paused; }
 .booking:hover .booking-icon svg { animation: booking-zap 0.5s ease-in-out; }
 .booking-text { display: flex; flex-direction: column; line-height: 1.2; white-space: nowrap; }
 .booking-title { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
-.booking-note { font-size: 13px; color: var(--muted-2); }
+.booking-note { font-size: 13px; color: #6f706c; } /* fixed: the pill is white even on the dark Studio page */
 
 @keyframes booking-in {
   from { opacity: 0; transform: translateY(calc(-50% - 14px)) scale(0.94); }
