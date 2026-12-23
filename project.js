@@ -99,12 +99,13 @@
     // own speaker button turns the sound on
     youtube: (b) => {
       const id = encodeURIComponent(b.id);
+      const auto = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1; // less motion: wait for Play
       const q = b.crop
-        ? `autoplay=1&mute=1&playsinline=1&rel=0&controls=0&cc_load_policy=0&iv_load_policy=3&loop=1&playlist=${id}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
-        : "autoplay=1&mute=1&playsinline=1&rel=0";
+        ? `autoplay=${auto}&mute=1&playsinline=1&rel=0&controls=0&cc_load_policy=0&iv_load_policy=3&loop=1&playlist=${id}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
+        : `autoplay=${auto}&mute=1&playsinline=1&rel=0`;
       return `<figure class="cs-youtube${b.crop ? " is-crop" : ""}"${b.crop ? ` style="aspect-ratio:${esc(b.crop)};--yt-w:${((16 / 9) / (Number(b.crop.split("/")[0]) / Number(b.crop.split("/")[1])) * 102).toFixed(2)}%"` : ""}>
         <iframe src="https://www.youtube-nocookie.com/embed/${id}?${q}" title="${esc(p.title)}: ${esc(p.tagline || "video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen${b.crop ? ' tabindex="-1"' : ""}></iframe>
-        ${b.crop ? `<button class="yt-sound" type="button" aria-pressed="false">Sound on</button>` : ""}
+        ${b.crop ? `<button class="yt-sound" type="button" aria-pressed="false">Sound on</button><button class="yt-pause" type="button">${auto ? "Pause" : "Play"}</button>` : ""}
       </figure>`;
     },
 
@@ -122,7 +123,7 @@
     // inside its phone. Items are [file, page height at 390 wide]
     phones: (b) => {
       const row = (b.items || []).map(([src, h], j) => `<div class="ph"><img src="${esc(src)}" alt="" loading="lazy" style="--end:${((844 / h - 1) * 100).toFixed(3)}%;--d:${Math.round(h / 844 * 4.5)}s;--dl:-${(j * 1.7).toFixed(1)}s"></div>`).join("");
-      return `<div class="cs-phones"><div class="ph-run" aria-label="${esc(p.title)} mobile pages"><div class="ph-track">${row}${row}</div></div>
+      return `<div class="cs-phones"><div class="ph-run" role="img" aria-label="${esc(p.title)} mobile pages"><div class="ph-track">${row}${row}</div></div>
         ${b.dots ? `<img class="ph-dots" src="${esc(b.dots)}" alt="" loading="lazy">` : ""}</div>`;
     },
 
@@ -178,7 +179,7 @@
       const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
       const mix = (t) => `rgb(${rgb.map((v) => Math.round(v + ((t < 0 ? 0 : 255) - v) * Math.abs(t))).join(",")})`;
       const steps = [-0.45, -0.22, 0, 0.22, 0.45].map((t, i) => `<i style="background:${t === 0 ? esc(c.hex) : mix(t)};transition-delay:${i * 45}ms"></i>`).join("");
-      return `<div class="cs-swatch${lum > 0.55 ? " on-light" : ""}" style="background:${esc(c.hex)}" tabindex="0">
+      return `<div class="cs-swatch${lum > 0.55 ? " on-light" : ""}" style="background:${esc(c.hex)}" tabindex="0" role="group" aria-label="${esc(c.name)} ${esc(c.hex.toUpperCase())}">
           <div class="sw-steps">${steps}</div>
           ${c.ref ? `<span class="sw-ref"><img src="${esc(c.ref)}" alt="${esc(c.name)} reference" loading="lazy"></span>` : ""}
           <div class="sw-info">
@@ -270,7 +271,7 @@
 
   /* ---------- Cropped YouTube: our own sound button (the player's controls are cropped off) ---------- */
   root.querySelectorAll(".cs-youtube.is-crop").forEach((fig) => {
-    const frame = fig.querySelector("iframe"), btn = fig.querySelector(".yt-sound");
+    const frame = fig.querySelector("iframe"), btn = fig.querySelector(".yt-sound"), pause = fig.querySelector(".yt-pause");
     const send = (func, args = []) => frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "*");
     // YouTube turns captions on while muted: switch them off once the player is up
     const noCaptions = () => { send("unloadModule", ["captions"]); send("unloadModule", ["cc"]); };
@@ -280,10 +281,16 @@
     });
     btn.addEventListener("click", () => {
       const on = btn.getAttribute("aria-pressed") !== "true";
-      if (on) { send("unMute"); send("setVolume", [100]); send("playVideo"); } else send("mute");
+      if (on) { send("unMute"); send("setVolume", [100]); send("playVideo"); pause.textContent = "Pause"; } else send("mute");
       noCaptions();
       btn.setAttribute("aria-pressed", String(on));
       btn.textContent = on ? "Sound off" : "Sound on";
+    });
+    // the player's own controls are cropped off, so this is how to stop the moving picture
+    pause.addEventListener("click", () => {
+      const playing = pause.textContent === "Pause";
+      send(playing ? "pauseVideo" : "playVideo");
+      pause.textContent = playing ? "Play" : "Pause";
     });
   });
 

@@ -5,8 +5,8 @@
 :root {
   --bg: #f7f7f7;
   --fg: #000;
-  --muted: #9b9c96;
-  --muted-2: #767773;
+  --muted: #858680;   /* large text and lines: 3.4:1 on the page grey (WCAG AA for large text) */
+  --muted-2: #6f706c; /* small text: 4.7:1 (WCAG AA) */
   --pill: #ebebeb;
   --blank: #e8e8e6;
   --line: #000;
@@ -55,6 +55,11 @@ a, button { transition: color 0.25s ease, opacity 0.25s ease; }
   background: var(--fg); color: var(--bg); padding: 10px 14px;
 }
 .skip-link:focus { top: 10px; }
+/* read by screen readers, not shown */
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
@@ -265,7 +270,7 @@ body.is-loading { overflow: hidden; }
   display: inline-block;
   font-size: clamp(38px, 5.2vw, 76px); font-weight: 500;
   line-height: 0.98; letter-spacing: -0.035em;
-  opacity: 0.45;
+  opacity: 0.6;
   transition: opacity 0.3s ease;
 }
 .ss-list a:hover, .ss-list a.is-active { opacity: 1; }
@@ -314,7 +319,7 @@ body.is-loading { overflow: hidden; }
   margin-top: clamp(20px, 2.5vw, 36px);
   font-size: var(--fs-sm); line-height: 1.15; letter-spacing: -0.02em;
 }
-.footer-meta a:hover { color: var(--muted); }
+.footer-meta a:hover { color: var(--muted-2); }
 
 /* ==========================================================================
    Project profile (project.html)
@@ -369,7 +374,9 @@ body.is-loading { overflow: hidden; }
 .cs-youtube.is-crop { position: relative; }
 .cs-youtube.is-crop iframe { position: absolute; top: -1%; left: 50%; width: var(--yt-w); height: 102%; transform: translateX(-50%); pointer-events: none; }
 .yt-sound { position: absolute; right: 16px; bottom: 16px; padding: 10px 16px; border: 0; border-radius: 999px; background: #fff; color: #000; font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; }
-.yt-sound:hover { background: #000; color: #fff; }
+.yt-sound:hover, .yt-pause:hover { background: #000; color: #fff; }
+.yt-pause { position: absolute; right: 16px; bottom: 16px; padding: 10px 16px; border: 0; border-radius: 999px; background: #fff; color: #000; font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; }
+.yt-sound + .yt-pause { right: auto; left: 16px; }
 .cs-full img { width: 100%; height: auto; display: block; border-radius: var(--cs-r); }
 .cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cs-gap); margin-bottom: var(--cs-space); }
 .cs-pair figure { margin: 0; }
@@ -571,7 +578,7 @@ body.is-loading { overflow: hidden; }
   display: grid; grid-template-columns: 1fr 1fr;
   padding: 12px 0 clamp(40px, 5vw, 72px);
 }
-.p-caption-label { color: var(--muted); }
+.p-caption-label { color: var(--muted-2); }
 
 .pb-statement {
   text-align: center;
@@ -581,7 +588,7 @@ body.is-loading { overflow: hidden; }
   font-size: clamp(32px, 5vw, 72px); line-height: var(--lh-display); letter-spacing: -0.035em; font-weight: 500;
   max-width: 13em; margin: 0 auto;
 }
-.pb-more { margin-top: 24px; color: var(--muted); }
+.pb-more { margin-top: 24px; color: var(--muted-2); }
 .pb-more:hover { color: var(--fg); }
 .pb-more-text { max-width: 34em; margin: 20px auto 0; line-height: 1.1; }
 
@@ -1072,3 +1079,9 @@ body.is-loading .booking { animation-play-state: paused; }
   .header-logo { align-self: center; }
 }
 @media (max-width: 350px) { :root { --fs-logo: 24px; } } /* smallest phones: keep the wordmark clear of Menu */
+
+/* ---------- Accessibility: visitors who ask their device for less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .loader span { animation: none; }
+}

@@ -4,6 +4,9 @@
   const grid = document.getElementById("work-grid");
   const filterList = document.getElementById("filter-list");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // one hidden live region, so screen readers hear short updates ("Email address copied")
+  document.body.insertAdjacentHTML("beforeend", `<div class="sr-only" role="status" aria-live="polite" id="sr-status"></div>`);
+  const announce = (msg) => { const r = document.getElementById("sr-status"); r.textContent = ""; setTimeout(() => { r.textContent = msg; }, 50); };
 
   /* ---------- "Reserve your spot" pill (window.BOOKING in projects.js) ----------
      Sits at the right, after the header's Contact link. It is outside the header, which
@@ -12,11 +15,11 @@
   const contactLink = document.querySelector(".header-contact");
   if (booking && booking.show && contactLink) {
     // The header's plain Contact link stays on desktop, just left of the pill (phones hide it with the other links)
-    document.querySelector(".header").insertAdjacentHTML("afterend", `
+    document.querySelector(".header").insertAdjacentHTML("afterend", `<aside aria-label="Booking">
       <a class="booking" href="${esc(booking.link || "/contact")}"${booking.link ? ' target="_blank" rel="noopener"' : ""}>
         <span class="booking-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z" fill="currentColor"/></svg></span>
         <span class="booking-text"><span class="booking-title">${esc(booking.title)}</span><span class="booking-note">${esc(booking.note)}</span></span>
-      </a>`);
+      </a></aside>`);
     const pill = document.querySelector(".booking");
     // keep the header links clear of the pill, whatever its width at this screen size
     const fit = () => document.documentElement.style.setProperty("--booking-w", pill.offsetWidth + "px");
@@ -108,7 +111,7 @@
       }
       return `
         <article class="work-card reveal" id="work-${esc(p.id)}" data-tags="${esc(p.tags.join("|"))}">
-          <a class="work-media${p.image || p.video ? "" : " is-blank"}" href="${url}"${out} style="aspect-ratio:${esc(p.ratio || "16 / 9")}">${media}${p.mark ? `<img class="work-mark" src="${esc(p.mark)}" alt="" aria-hidden="true"${p.markW ? ` style="width:${esc(p.markW)};height:auto"` : ""}>` : ""}</a>
+          <a class="work-media${p.image || p.video ? "" : " is-blank"}" href="${url}"${out} tabindex="-1" aria-hidden="true" style="aspect-ratio:${esc(p.ratio || "16 / 9")}">${media}${p.mark ? `<img class="work-mark" src="${esc(p.mark)}" alt="" aria-hidden="true"${p.markW ? ` style="width:${esc(p.markW)};height:auto"` : ""}>` : ""}</a>
           <div class="work-info">
             <h3 class="work-card-title"><a href="${url}"${out}>${esc(p.title)}</a></h3>
             ${p.summary ? `<p class="work-card-summary">${esc(p.summary)}</p>` : ""}
@@ -158,7 +161,8 @@
         ${s.video ? `<video class="ss-bg"${s.image ? ` poster="${esc(s.image)}"` : ""} data-lazy muted loop playsinline preload="none" aria-hidden="true">${s.mobileVideo ? `<source src="${esc(s.mobileVideo)}" type="video/mp4" media="(max-width: 768px)">` : ""}<source src="${esc(s.video)}" type="video/mp4"></video>` : s.image ? `<picture>${s.mobileImage ? `<source media="(max-width: 768px)" srcset="${esc(s.mobileImage)}">` : ""}<img class="ss-bg" src="${esc(s.image)}" alt="" loading="lazy"></picture>` : `<div class="ss-bg ss-blank ss-tone-${(i % 4) + 1}"><span>Image ${i + 1}</span></div>`}
         ${s.hover && s.link ? `<div class="ss-cursor" aria-hidden="true"><img src="${esc(s.hover)}" alt="" loading="lazy" decoding="async"><span>See work</span></div>` : ""}
         <div class="ss-inner">
-          <div class="ss-label">${esc(label)}</div>
+          ${i === 0 ? `<h2 class="ss-label">${esc(label)}</h2>` : `<div class="ss-label" aria-hidden="true">${esc(label)}</div>`}
+          <h3 class="sr-only">${esc(s.title)}</h3>
           <ul class="ss-list">
             ${list.map((t, j) => `<li><a href="#${source}-${j + 1}"${i === j ? ' class="is-active" aria-current="true"' : ""}>${esc(t.title)}</a></li>`).join("")}
           </ul>
@@ -203,7 +207,9 @@
     const status = form.querySelector(".cf-status");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const bad = [...form.querySelectorAll("[required]")].find((f) => !f.checkValidity());
+      const required = [...form.querySelectorAll("[required]")];
+      required.forEach((f) => f.setAttribute("aria-invalid", String(!f.checkValidity())));
+      const bad = required.find((f) => !f.checkValidity());
       form.classList.add("was-checked");
       if (bad) { status.textContent = "Please fill in your name and a valid email."; bad.focus(); return; }
 
@@ -221,6 +227,7 @@
           .then((r) => {
             if (!r.ok) throw new Error();
             form.reset(); form.classList.remove("was-checked");
+            form.querySelectorAll("[aria-invalid]").forEach((f) => f.removeAttribute("aria-invalid"));
             status.textContent = "Thank you. We'll be in touch soon.";
           })
           .catch(() => { status.textContent = `Something went wrong. Please email ${form.dataset.email}.`; });
@@ -236,7 +243,11 @@
      Videos marked data-lazy start with preload="none", so nothing downloads until one is
      about to scroll into view; they pause again once well off screen. */
   const lazyVideos = document.querySelectorAll("video[data-lazy]");
-  if (lazyVideos.length && "IntersectionObserver" in window) {
+  // visitors who ask their device for less motion see the still (poster) instead
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm) {
+    lazyVideos.forEach((v) => { v.preload = "metadata"; });
+  } else if (lazyVideos.length && "IntersectionObserver" in window) {
     const vio = new IntersectionObserver((entries) => {
       entries.forEach(({ target: v, isIntersecting }) => {
         if (isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); }
@@ -255,6 +266,7 @@
       e.preventDefault();
       navigator.clipboard.writeText(el.dataset.email).then(() => {
         el.classList.add("is-copied");
+        announce("Email address copied");
         setTimeout(() => el.classList.remove("is-copied"), 1600);
       }, () => { window.location.href = el.href; });
     });
@@ -281,6 +293,11 @@
 
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
+
+  /* ---------- Links that open a new tab say so to screen readers ---------- */
+  document.querySelectorAll('a[target="_blank"]').forEach((a) => {
+    if (!a.querySelector(".sr-only")) a.insertAdjacentHTML("beforeend", '<span class="sr-only"> (opens in a new tab)</span>');
+  });
 
   /* ---------- Loader (home) ----------
      A short beat for the wordmark, then out of the way. It doesn't wait for
