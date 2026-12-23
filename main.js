@@ -243,20 +243,50 @@
      Videos marked data-lazy start with preload="none", so nothing downloads until one is
      about to scroll into view; they pause again once well off screen. */
   const lazyVideos = document.querySelectorAll("video[data-lazy]");
-  // visitors who ask their device for less motion see the still (poster) instead
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (calm) {
-    lazyVideos.forEach((v) => { v.preload = "metadata"; });
-  } else if (lazyVideos.length && "IntersectionObserver" in window) {
+  /* ---------- Pause motion button (bottom right, on pages with anything moving) ----------
+     Stops every video, ticker, scrolling row and animation; the choice is remembered on
+     this device. Visitors who ask their device for less motion start paused.
+     project.js reads the same html.motion-paused class for its own moving blocks. */
+  const html = document.documentElement;
+  const still = () => html.classList.contains("motion-paused");
+  let saved = null;
+  try { saved = localStorage.getItem("howelln-motion"); } catch (_) {}
+  html.classList.toggle("motion-paused", saved ? saved === "paused" : matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const near = new Set(); // lazy videos close to the screen
+  const playNear = () => near.forEach((v) => { v.preload = "auto"; v.play().catch(() => {}); });
+  const moving = lazyVideos.length || document.querySelector(".cs-youtube, .gk-track, .sl-track, .pt-cell, .ph-run, .st-view, .bt-labels, .cs-motion, .cs-clip, .cs-red video");
+  if (moving) {
+    const pauseIcon = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5h2.6v11H4zM9.4 2.5H12v11H9.4z" fill="currentColor"/></svg>';
+    const playIcon = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.2 13.5 8l-9 5.8z" fill="currentColor"/></svg>';
+    document.body.insertAdjacentHTML("beforeend", `<button class="motion-toggle" type="button"></button>`);
+    document.body.classList.add("has-motion-toggle");
+    const mt = document.querySelector(".motion-toggle");
+    const paint = () => {
+      const label = still() ? "Play motion" : "Pause motion";
+      mt.innerHTML = (still() ? playIcon : pauseIcon) + `<span class="sr-only">${label}</span>`;
+      mt.title = label;
+    };
+    paint();
+    mt.addEventListener("click", () => {
+      html.classList.toggle("motion-paused", !still());
+      try { localStorage.setItem("howelln-motion", still() ? "paused" : "playing"); } catch (_) {}
+      if (still()) lazyVideos.forEach((v) => v.pause()); else playNear();
+      paint();
+      announce(still() ? "Motion paused" : "Motion playing");
+      document.dispatchEvent(new CustomEvent("motionchange", { detail: { paused: still() } }));
+    });
+  }
+  if (lazyVideos.length && "IntersectionObserver" in window) {
     const vio = new IntersectionObserver((entries) => {
       entries.forEach(({ target: v, isIntersecting }) => {
-        if (isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); }
-        else if (!v.paused) v.pause();
+        if (isIntersecting) { near.add(v); if (!still()) { v.preload = "auto"; v.play().catch(() => {}); } }
+        else { near.delete(v); if (!v.paused) v.pause(); }
       });
     }, { rootMargin: "600px 0px" });
     lazyVideos.forEach((v) => vio.observe(v));
   } else {
-    lazyVideos.forEach((v) => { v.autoplay = true; v.preload = "auto"; v.play().catch(() => {}); });
+    lazyVideos.forEach((v) => { near.add(v); });
+    if (!still()) playNear();
   }
 
   /* ---------- Copy email ---------- */

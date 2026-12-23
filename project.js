@@ -2,6 +2,12 @@
 (function () {
   const projects = window.PROJECTS || [];
   const root = document.getElementById("project");
+  // the Pause motion button (main.js) and Reduce Motion both set html.motion-paused
+  // (set here too, as this script runs before main.js)
+  let savedMotion = null;
+  try { savedMotion = localStorage.getItem("howelln-motion"); } catch (_) {}
+  document.documentElement.classList.toggle("motion-paused", savedMotion ? savedMotion === "paused" : matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const motionPaused = () => document.documentElement.classList.contains("motion-paused");
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   const id = new URLSearchParams(location.search).get("p");
@@ -99,7 +105,7 @@
     // own speaker button turns the sound on
     youtube: (b) => {
       const id = encodeURIComponent(b.id);
-      const auto = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1; // less motion: wait for Play
+      const auto = motionPaused() ? 0 : 1; // motion paused (or Reduce Motion): wait for Play
       const q = b.crop
         ? `autoplay=${auto}&mute=1&playsinline=1&rel=0&controls=0&cc_load_policy=0&iv_load_policy=3&loop=1&playlist=${id}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
         : `autoplay=${auto}&mute=1&playsinline=1&rel=0`;
@@ -287,6 +293,11 @@
       btn.textContent = on ? "Sound off" : "Sound on";
     });
     // the player's own controls are cropped off, so this is how to stop the moving picture
+    // the site-wide Pause motion button stops this video too
+    document.addEventListener("motionchange", (e) => {
+      send(e.detail.paused ? "pauseVideo" : "playVideo");
+      pause.textContent = e.detail.paused ? "Play" : "Pause";
+    });
     pause.addEventListener("click", () => {
       const playing = pause.textContent === "Pause";
       send(playing ? "pauseVideo" : "playVideo");
@@ -380,7 +391,7 @@
       last = t;
       if (!grab) {
         if (Math.abs(v) > 0.02) { x += v * dt * 60; v *= Math.pow(0.92, dt * 60); }
-        else if (!hover) x -= halfW() * speed * dt;
+        else if (!hover && !motionPaused()) x -= halfW() * speed * dt;
       }
       wrap();
       track.style.transform = `translate3d(${x}px,0,0)`;
@@ -418,6 +429,7 @@
     const imgs = view.querySelectorAll("img");
     let i = 0;
     const step = () => {
+      if (motionPaused()) { setTimeout(step, 800); return; } // wait while motion is paused
       const img = imgs[i], dur = +img.dataset.dur;
       imgs.forEach((im) => im.classList.toggle("is-on", im === img));
       img.style.transition = "none";
@@ -440,6 +452,7 @@
   const labelSets = document.querySelectorAll(".bt-labels");
   if (labelSets.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     setInterval(() => {
+      if (motionPaused()) return;
       labelSets.forEach((set) => {
         const imgs = set.children;
         let cur = 0;
